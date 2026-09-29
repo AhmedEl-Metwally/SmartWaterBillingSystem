@@ -1,0 +1,52 @@
+﻿
+<MudDialog style="max-width : 550px; width: 100%; margin:auto; border-radius: 16px; overflow: hidden; ">
+    <TitleContent>
+        <MudText Typo="Typo.h6" style="font-weight: 800; color: #1A237E;">Create Subscription</MudText>
+        <MudText Typo="Typo.caption" style="color: #757575; font-weight: 600;"> Next Number: @(_nextNumber ?? "....") (assigned on save) </MudText>
+    </TitleContent>
+    <DialogContent>
+        @if (_isLoading)
+        {
+            <MudProgressLinear Indeterminate="true" Class="mb-3" />
+        }
+        else if (_subscriberError is not null)
+        {
+            <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3"> @_subscriberError </MudAlert>
+        }
+        else if (_subscriber is not null)
+        {
+            <MudAlert Severity="Severity.Success" Dense="true" Class="mb-3">@_subscriber.SubscriberName (@_subscriber.PersonalIDNumber) - @_subscriber.SubscriberArea</MudAlert>
+        }
+
+        <MudForm @ref="_form" @bind-IsValid="_isValid">
+            <MudGrid Spacing="1">
+
+                <MudItem xs="12">
+                    <MudSelect T="string" Label="Property Type" @bind-Value="_houseType" Required="true" RequiredError="Property type is required" Variant="Variant.Outlined">
+                        @foreach (var type in HouseType)
+                        {
+                            <MudSelectItem T="string" Value="@type.HouseType">@type.TypesName</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="6"><MudNumericField T="int" Label="Floors / Units" @bind-Value="_floors" Min="1" Max="99" Variant="Variant.Outlined" /> </MudItem>
+                <MudItem xs="6"><MudNumericField T="int" Label="Initial Meter Reading" @bind-Value="_lastReading" Min="0" Variant="Variant.Outlined" /> </MudItem>
+                <MudItem xs="6"><MudSwitch T="bool" Label="Sanitation available" @bind-Value="_isThereSanitation" Color="Color.Success" /> </MudItem>
+                <MudItem xs="12"><MudTextField T="string" Label="Note" @bind-Value="_note" Lines="2" MaxLength="100" Counter="100" Variant="Variant.Outlined" /> </MudItem>
+            </MudGrid>
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="Submit" Disabled="@(_isSaving || _isLoading || _subscriber is null)">
+            @if (_isSaving)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" />
+            }
+            else
+            {
+                <span>Save</span>
+            }
+        </MudButton>
+    </DialogActions>
+</MudDialog>

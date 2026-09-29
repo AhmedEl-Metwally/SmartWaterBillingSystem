@@ -1,0 +1,49 @@
+﻿@page "/Subscriptions"
+@attribute [Authorize]
+@rendermode InteractiveWebAssembly
+
+<MudContainer MaxWidth="MaxWidth.Large" class="mt-6">
+    <MudCard Elevation="4" Style="border-radius: 16px; overflow: hidden;">
+        <MudCardContent Class="pa-0">
+            <MudDataGrid Items="_subscription" T="SubscriptionClientDto" Bordered="false" Striped="true" Hover="true" PageSize="10" Class="pa-0">
+                <ToolBarContent>
+                    <div class="d-flex align-center gap-2">
+                        <MudIcon Icon="@Icons.Material.Filled.Assignment" Color="Color.Primary" Size="Size.Large" />
+                        <MudText Typo="Typo.h5" Style="font-weight: 800; color: #1A237E;">Subscriptions</MudText>
+                        @if (!string.IsNullOrEmpty(_currentSubscriberNumber))
+                        {
+                            <MudChip T="string" Size="Size.Small" Color="Color.Info" Variant="Variant.Outlined">Subscriber: @_currentSubscriberNumber</MudChip>
+                        }
+                    </div>
+                    <MudSpacer />
+                    <GetSubscriptionsBySubscriber OnSubscriptionsFound="HandleSubscriptionsFound" />
+                    <div class="ms-3">
+                        <CreateSubscription SubscriberNumber="@_currentSubscriberNumber" HouseType="_houseType" OnSubscriptionCreated="HandleSubscriptionCreated" />
+                    </div>
+                </ToolBarContent>
+                <Columns>
+                    <PropertyColumn Property="S => S.SubscriptionNumber" Title="Subscription Number" HeaderStyle="font-weight: 800; color: #1A237E;" CellStyle="font-weight: 600;" />
+                    <TemplateColumn Title="Property Type" HeaderStyle="font-weight: 800; color: #1A237E;">
+                        <CellTemplate>@GetHouseTypeName(context.Item.HouseType)</CellTemplate>
+                    </TemplateColumn>
+                    <PropertyColumn Property="S => S.TheNumberOfFloorsOfTheHouse" Title="Floors / Units" HeaderStyle="font-weight: 800; color: #1A237E;" />
+                    <TemplateColumn Title="Sanitation" HeaderStyle="font-weight: 800; color: #1A237E;">
+                        <CellTemplate>
+                            <MudChip T="string" Size="Size.Small" Color="@(context.Item.IsThereSanitation ? Color.Success : Color.Default)"> @(context.Item.IsThereSanitation ? "Yes" : "No") </MudChip>
+                        </CellTemplate>
+                    </TemplateColumn>
+                    <PropertyColumn Property="S => S.TheLastReadingOfTheMeter" Title="Last Reading" HeaderStyle="font-weight: 800; color: #1A237E;" />
+                    <PropertyColumn Property="S => S.SubscriptionNote" Title="Subscription Note" HeaderStyle="font-weight: 800; color: #1A237E;" />
+                </Columns>
+                <NoRecordsContent>
+                    <MudText Class="pa-6" Style="color: #757575;">
+                        @(string.IsNullOrEmpty(_currentSubscriberNumber) ? "Enter a subscriber ID to view their subscriptions." : "This subscriber has no subscriptions yet.")
+                    </MudText>
+                </NoRecordsContent>
+                <PagerContent>
+                    <MudDataGridPager  T="SubscriptionClientDto" />
+                </PagerContent>
+            </MudDataGrid>
+        </MudCardContent>
+    </MudCard>
+</MudContainer>

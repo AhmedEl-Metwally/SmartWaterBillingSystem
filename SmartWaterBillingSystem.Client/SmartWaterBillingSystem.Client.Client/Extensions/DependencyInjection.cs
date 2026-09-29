@@ -11,6 +11,7 @@
             services.AddScoped<IAuthClientService, AuthClientService>();
             services.AddScoped<ITypesOfRealEstateService, TypesOfRealEstateService>();
             services.AddScoped<ISubscriberService, SubscriberService>();
+            services.AddScoped<ISubscriptionService, SubscriptionService>();
 
             services.AddScoped<CustomAuthStateProvider>();
             services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<CustomAuthStateProvider>());
