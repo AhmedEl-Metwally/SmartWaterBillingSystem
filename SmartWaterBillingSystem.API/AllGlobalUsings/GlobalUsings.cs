@@ -1,10 +1,13 @@
 ﻿global using Hangfire;
 global using MediatR;
+global using Microsoft.AspNetCore.Authentication.JwtBearer;
 global using Microsoft.AspNetCore.Authorization;
 global using Microsoft.AspNetCore.Mvc;
 global using Microsoft.AspNetCore.Mvc.ModelBinding;
+global using Microsoft.IdentityModel.Tokens;
 global using Microsoft.OpenApi;
 global using Scalar.AspNetCore;
+global using SmartWaterBillingSystem.AI.Extensions;
 global using SmartWaterBillingSystem.API.Extensions;
 global using SmartWaterBillingSystem.Application.Common.Models;
 global using SmartWaterBillingSystem.Application.Contracts.Authentications;
@@ -32,7 +35,6 @@ global using SmartWaterBillingSystem.Application.Features.Querys.Subscriptions.G
 global using SmartWaterBillingSystem.Application.Features.Querys.Subscriptions.GetSubscriptionsBySubscriber;
 global using SmartWaterBillingSystem.Application.Features.Querys.TypesOfRealEstates.GetAllTypesOfRealEstate;
 global using SmartWaterBillingSystem.Infrastructure.Extensions;
-global using Microsoft.AspNetCore.Authentication.JwtBearer;
-global using Microsoft.IdentityModel.Tokens;
 global using System.Text;
+
 

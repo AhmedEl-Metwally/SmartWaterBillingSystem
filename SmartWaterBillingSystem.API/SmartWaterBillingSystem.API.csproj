@@ -23,6 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\SmartWaterBillingSystem.AI\SmartWaterBillingSystem.AI.csproj" />
     <ProjectReference Include="..\SmartWaterBillingSystem.Infrastructure\SmartWaterBillingSystem.Infrastructure.csproj" />
   </ItemGroup>
 
