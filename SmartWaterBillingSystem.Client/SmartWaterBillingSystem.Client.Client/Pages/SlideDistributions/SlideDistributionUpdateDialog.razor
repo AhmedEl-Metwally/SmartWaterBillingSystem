@@ -1,0 +1,46 @@
+﻿<MudDialog Style="max-width: 600px; width: 100%; margin: auto; border-radius: 16px; overflow: hidden;">
+    <TitleContent>
+        <MudText Typo="Typo.h6" Style="font-weight: 800; color: #1A237E;">Edit Slab</MudText>
+        <MudText Typo="Typo.caption" Style="color: #757575; font-weight: 600;">Slab @Slide.SlideNumber · @HouseTypeName</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudForm @ref="_form">
+            <MudGrid Spacing="1">
+                <MudItem xs="6">
+                    <MudTextField T="string" Label="Slab Number" Value="@Slide.SlideNumber" Disabled="true" Variant="Variant.Outlined" />
+                </MudItem>
+                <MudItem xs="6">
+                    <MudTextField T="string" Label="Property Type" Value="@HouseTypeName" Disabled="true" Variant="Variant.Outlined" />
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTextField T="string" Label="Description" @bind-Value="_description" Immediate="true" Required="true" RequiredError="Description is required" MaxLength="50" Counter="50" Variant="Variant.Outlined" />
+                </MudItem>
+                <MudItem xs="12">
+                    <MudNumericField T="int" Label="Slab upper limit (m³)" @bind-Value="_limit" Immediate="true" Min="1" Max="@SlideDistributionRules.OpenEndedLimit" Disabled="@IsLimitLocked" Validation="@LimitValidator" HelperText="@LimitHelperText" Variant="Variant.Outlined" />
+                </MudItem>
+                <MudItem xs="6">
+                    <MudNumericField T="decimal" Label="Water price per m³" @bind-Value="_waterPrice" Immediate="true" Min="@MinPrice" Max="@SlideDistributionRules.MaxPrice" Format="F2" Validation="@PriceValidator" Variant="Variant.Outlined" />
+                </MudItem>
+                <MudItem xs="6">
+                    <MudNumericField T="decimal" Label="Sewage service price" @bind-Value="_sewagePrice" Immediate="true" Min="@MinPrice" Max="@SlideDistributionRules.MaxPrice" Format="F2" Validation="@PriceValidator" Variant="Variant.Outlined" />
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTextField T="string" Label="Note" @bind-Value="_note" Immediate="true" Lines="2" MaxLength="100" Counter="100" Variant="Variant.Outlined" />
+                </MudItem>
+            </MudGrid>
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="Submit" Disabled="@(_isSaving || !HasChanges)">
+            @if (_isSaving)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" />
+            }
+            else
+            {
+                <span>Save</span>
+            }
+        </MudButton>
+    </DialogActions>
+</MudDialog>

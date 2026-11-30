@@ -1,0 +1,63 @@
+﻿@page "/SlideDistribution"
+@attribute [Authorize]
+@rendermode InteractiveWebAssembly
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-6">
+    @if (!_isLoading && _typesWithoutSlides.Count > 0)
+    {
+        <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-3" Style="border-radius: 12px;">
+            No slabs are configured for <strong>@string.Join(", ", _typesWithoutSlides.Select(T => T.TypesName))</strong>.
+            Invoices cannot be created for subscriptions of these property types until slabs are added.
+        </MudAlert>
+    }
+
+    <MudCard Elevation="4" Style="border-radius: 16px; overflow: hidden;">
+        <MudCardContent Class="pa-0">
+            <MudDataGrid Items="_visibleSlides" T="SlideDistributionClientDto" Loading="@_isLoading" Bordered="false" Striped="true" Hover="true" PageSize="10" QuickFilter="@_quickFilter" Class="pa-0">
+                <ToolBarContent>
+                    <div class="d-flex align-center gap-2">
+                        <MudIcon Icon="@Icons.Material.Filled.Assessment" Color="Color.Primary" Size="Size.Large" />
+                        <MudText Typo="Typo.h5" Style="font-weight: 800; color: #1A237E;">Slide Distribution</MudText>
+                        <MudChip T="string" Size="Size.Small" Color="Color.Info" Variant="Variant.Outlined">@_visibleSlides.Count slabs</MudChip>
+                    </div>
+                    <MudSpacer />
+                    <MudSelect T="string" Label="Property Type" Value="@_selectedHouseType" ValueChanged="OnHouseTypeChanged" Clearable="true" Variant="Variant.Outlined" Margin="Margin.Dense" Class="me-3" Style="max-width: 220px;">
+                        @foreach (var type in _houseTypes)
+                        {
+                            <MudSelectItem T="string" Value="@type.HouseType">@type.TypesName</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudTextField @bind-Value="_searchString" Placeholder="Search..." Adornment="Adornment.Start" Immediate="true" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0" Style="max-width: 250px;" />
+                </ToolBarContent>
+                <Columns>
+                    <PropertyColumn Property="S => S.SlideNumber" Title="Slab" HeaderStyle="font-weight: 800; color: #1A237E;" CellStyle="font-weight: 600;" />
+                    <TemplateColumn Title="Property Type" HeaderStyle="font-weight: 800; color: #1A237E;">
+                        <CellTemplate>@GetHouseTypeName(context.Item.HouseType)</CellTemplate>
+                    </TemplateColumn>
+                    <PropertyColumn Property="S => S.SlideDescription" Title="Description" HeaderStyle="font-weight: 800; color: #1A237E;" />
+                    <TemplateColumn Title="Consumption Range" HeaderStyle="font-weight: 800; color: #1A237E;">
+                        <CellTemplate>
+                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@SlideDistributionRules.FormatRange(_slides, context.Item)</MudChip>
+                        </CellTemplate>
+                    </TemplateColumn>
+                    <PropertyColumn Property="S => S.PricePerCubicMeterOfWater" Title="Water Price / m³" Format="N2" HeaderStyle="font-weight: 800; color: #1A237E;" />
+                    <PropertyColumn Property="S => S.PriceServiceSewage" Title="Sewage Service Price" Format="N2" HeaderStyle="font-weight: 800; color: #1A237E;" />
+                    <PropertyColumn Property="S => S.SlideDistributionNote" Title="Note" HeaderStyle="font-weight: 800; color: #1A237E;" />
+                    <TemplateColumn Title="Actions" HeaderClass="d-flex justify-center" HeaderStyle="font-weight: 800; color: #1A237E;" CellStyle="text-align: center;">
+                        <CellTemplate>
+                            <UpdateSlideDistribution Slide="context.Item" AllSlides="_slides" HouseTypeName="@GetHouseTypeName(context.Item.HouseType)" OnSlideUpdated="HandleSlideUpdated" />
+                        </CellTemplate>
+                    </TemplateColumn>
+                </Columns>
+                <NoRecordsContent>
+                    <MudText Class="pa-6" Style="color: #757575;">
+                        @(_slides.Count == 0 ? "No slabs have been configured yet." : "No slabs match your filter.")
+                    </MudText>
+                </NoRecordsContent>
+                <PagerContent>
+                    <MudDataGridPager T="SlideDistributionClientDto" />
+                </PagerContent>
+            </MudDataGrid>
+        </MudCardContent>
+    </MudCard>
+</MudContainer>

@@ -8,6 +8,8 @@
 
         protected Task<Result<T>> PostAsync<T>(string url, object payload) => SendAsync<T>(() => _httpClient.PostAsJsonAsync(url, payload));
 
+        protected Task<Result<T>> PutAsync<T>(string url, object payload) => SendAsync<T>(() => _httpClient.PutAsJsonAsync(url, payload));
+
         protected async Task<Result<bool>> ExecuteAsync(Func<Task<HttpResponseMessage>> sendRequest)
         {
             try
