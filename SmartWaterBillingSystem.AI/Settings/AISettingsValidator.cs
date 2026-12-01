@@ -14,6 +14,9 @@
             if (string.IsNullOrWhiteSpace(options.Ollama.ChatModel))
                 failures.Add($"{AISettings.SectionName}:Ollama:ChatModel is required");
 
+            if (string.IsNullOrWhiteSpace(options.Ollama.EmbeddingModel))
+                failures.Add($"{AISettings.SectionName}:Ollama:EmbeddingModel is required");
+
             return failures.Count > 0 ? ValidateOptionsResult.Fail(failures) : ValidateOptionsResult.Success;
         }
     }

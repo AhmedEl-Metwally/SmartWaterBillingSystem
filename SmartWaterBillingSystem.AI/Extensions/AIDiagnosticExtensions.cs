@@ -1,0 +1,36 @@
+﻿namespace SmartWaterBillingSystem.AI.Extensions
+{
+    public static class AIDiagnosticExtensions
+    {
+        public static WebApplication MapAIDiagnostics(this WebApplication app)
+        {
+            if (!app.Environment.IsDevelopment())
+                return app;
+
+            app.MapGet("/ai/embedding-check", async (IEmbeddingGenerator<string, Embedding<float>> generator, IOptions<AISettings> options) =>
+                {
+                    const string sample = "How is the monthly water bill calculated?";
+                    var fristTimer = Stopwatch.StartNew();
+                    _ = await generator.GenerateAsync(sample);
+                    fristTimer.Stop();
+
+                    var secondTimer = Stopwatch.StartNew();
+                    var result = await generator.GenerateAsync([sample]);
+                    secondTimer.Stop();
+
+                    var vector = result[0].Vector;
+
+                    return Results.Ok(new
+                    {
+                        model = options.Value.Ollama.EmbeddingModel,
+                        dimensions = vector.Length,
+                        firstCallTimeMs = fristTimer.ElapsedMilliseconds,
+                        secondCallTimeMs = secondTimer.ElapsedMilliseconds,
+                        firstFiveValues = vector.Span[..5].ToArray()
+                    });
+                });
+
+            return app;
+        }
+    }
+}

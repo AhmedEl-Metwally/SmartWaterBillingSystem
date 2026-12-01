@@ -9,4 +9,5 @@ builder.Services.AddAIServices(builder.Configuration);
 var app = builder.Build();
 // Configure the HTTP request pipeline.
 app.ConfigureApiPipeline();
+app.MapAIDiagnostics();
 app.Run();
