@@ -1,4 +1,9 @@
 <Solution>
+  <Folder Name="/docs/">
+    <File Path="decision-log.md" />
+    <File Path="golden-set.md" />
+    <File Path="measurements.md" />
+  </Folder>
   <Project Path="SmartWaterBillingSystem.AI/SmartWaterBillingSystem.AI.csproj" Id="cb7c4388-657b-49f7-bb66-8e2e7112ccf3" />
   <Project Path="SmartWaterBillingSystem.API/SmartWaterBillingSystem.API.csproj" />
   <Project Path="SmartWaterBillingSystem.Application/SmartWaterBillingSystem.Application.csproj" />
