@@ -11,6 +11,7 @@
                 var settings = serviceProvider.GetRequiredService<IOptions<AISettings>>().Value;
                 return new OllamaApiClient(new Uri(settings.Ollama.Endpoint), settings.Ollama.EmbeddingModel);
             });
+            services.AddSingleton<KnowLedgeBaseloader>();
 
             return services;
         }

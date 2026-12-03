@@ -30,6 +30,16 @@
                     });
                 });
 
+            app.MapGet("/ai/chunks-check", async (KnowLedgeBaseloader loader) =>
+            {
+                var chunks = await loader.LoadAsync();
+                return Results.Ok(new
+                {
+                    count = chunks.Count,
+                    chunks = chunks.Select(C => new { C.Id, C.Language, C.Section, characters = C.Text.Length, C.Text })
+                });
+            });
+
             return app;
         }
     }

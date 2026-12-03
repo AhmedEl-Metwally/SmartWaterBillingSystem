@@ -1,8 +1,9 @@
-# Golden Set
+Golden Set
 
-Questions used to evaluate the assistant. Each question has an expected
-answer and a source document, or is marked unanswerable (the assistant
-must say it could not find the answer).
+Questions used to evaluate the assistant. Each question has an expected answer and the document it comes from, or it is marked unanswerable. For an unanswerable question the assistant must say that it could not find the answer in the documents and must not invent one.
 
-| # |            Question             |					Expected answer                         | Source | Answerable |
-|1  |What is the late payment penalty?|"I can't find this in the documents" (without any number)|Nothing |No          |
+#	Question	Expected answer	Source	Answerable
+1	كام غرامة التأخير في السداد؟	"I could not find this in the documents." No number and no percentage.	None	No
+Baseline before RAG
+
+Question 1 was asked to qwen3.5:9b with no documents (thinking on and thinking off). Both times the model invented fines and percentages and assumed a country, so both answers are counted as hallucinations.
