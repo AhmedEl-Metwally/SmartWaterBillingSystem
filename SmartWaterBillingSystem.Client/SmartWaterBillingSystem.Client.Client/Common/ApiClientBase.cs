@@ -10,6 +10,23 @@
 
         protected Task<Result<T>> PutAsync<T>(string url, object payload) => SendAsync<T>(() => _httpClient.PutAsJsonAsync(url, payload));
 
+        protected async Task<Result<byte[]>> GetBytesAsync(string url)
+        {
+            try
+            {
+                var result = await _httpClient.GetAsync(url);
+                if (result.IsSuccessStatusCode)
+                    return Result<byte[]>.Success(await result.Content.ReadAsByteArrayAsync());
+
+                var errorContent = await result.Content.ReadAsStringAsync();
+                return result.ToFailureResultAsync<byte[]>(errorContent);
+            }
+            catch (Exception ex)
+            {
+                return Result<byte[]>.Failure("Client.Exception", $"An unexpected error occurred: {ex.Message}", ErrorType.Failure);
+            }
+        }
+
         protected async Task<Result<bool>> ExecuteAsync(Func<Task<HttpResponseMessage>> sendRequest)
         {
             try

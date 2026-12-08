@@ -1,0 +1,7 @@
+﻿<MudTooltip Text="Open PDF in a new tab">
+    <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Visibility" Color="Color.Primary" OnClick="OpenAsync" Disabled="_isDownloading" />
+</MudTooltip>
+
+<MudTooltip Text="Download PDF">
+    <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.PictureAsPdf" Color="Color.Error" OnClick="DownloadAsync" Disabled="_isDownloading" />
+</MudTooltip>

@@ -1,0 +1,46 @@
+﻿<MudDialog Style="max-width: 600px; width: 100%; margin: auto; border-radius: 16px; overflow: hidden;">
+    <TitleContent>
+        <MudText Typo="Typo.h6" Style="font-weight: 800; color: #1A237E;">Create Invoice</MudText>
+        <MudText Typo="Typo.caption" Style="color: #757575; font-weight: 600;">Subscription @Subscription.SubscriptionNumber · @HouseTypeName</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudForm @ref="_form">
+            <MudGrid Spacing="1">
+                <MudItem xs="6">
+                    <MudTextField T="string" Label="Subscription Number" Value="@Subscription.SubscriptionNumber" Disabled="true" Variant="Variant.Outlined" />
+                </MudItem>
+                <MudItem xs="6">
+                    <MudTextField T="int" Label="Floors / Units" Value="@Subscription.TheNumberOfFloorsOfTheHouse" Disabled="true" Variant="Variant.Outlined" />
+                </MudItem>
+                <MudItem xs="6">
+                    <MudTextField T="string" Label="Previous Reading (m³)" Value="@PreviousReadingText" Disabled="true" Variant="Variant.Outlined" />
+                </MudItem>
+                <MudItem xs="6">
+                    <MudNumericField T="int" Label="Current Reading (m³)" @bind-Value="_currentReading" Immediate="true" Min="0" Validation="@ReadingValidator" HelperText="@ReadingHelperText" Variant="Variant.Outlined" />
+                </MudItem>
+                <MudItem xs="6">
+                    <MudDatePicker Label="Period From" @bind-Date="_from" MaxDate="@DateTime.Today" DateFormat="yyyy-MM-dd" Required="true" RequiredError="Start date is required" Validation="@FromValidator" Variant="Variant.Outlined" />
+                </MudItem>
+                <MudItem xs="6">
+                    <MudDatePicker Label="Period To" @bind-Date="_to" MaxDate="@DateTime.Today" DateFormat="yyyy-MM-dd" Required="true" RequiredError="End date is required" Validation="@ToValidator" Variant="Variant.Outlined" />
+                </MudItem>
+                <MudItem xs="12">
+                    <MudNumericField T="decimal" Label="Currency Rate" @bind-Value="_currencyRate" Immediate="true" Min="0" Max="@InvoiceRules.MaxCurrencyRate" Format="F2" Validation="@RateValidator" HelperText="Multiplier applied to the invoice total." Variant="Variant.Outlined" />
+                </MudItem>
+            </MudGrid>
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel" Disabled="_isSaving">Cancel</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="Submit" Disabled="_isSaving">
+            @if (_isSaving)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" />
+            }
+            else
+            {
+                <span>Create</span>
+            }
+        </MudButton>
+    </DialogActions>
+</MudDialog>

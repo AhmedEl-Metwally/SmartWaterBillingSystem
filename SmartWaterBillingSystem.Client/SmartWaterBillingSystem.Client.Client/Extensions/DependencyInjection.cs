@@ -1,4 +1,6 @@
-﻿namespace SmartWaterBillingSystem.Client.Client.Extensions
+﻿using SmartWaterBillingSystem.Client.Client.Services.InvoiceClient;
+
+namespace SmartWaterBillingSystem.Client.Client.Extensions
 {
     public static class DependencyInjection
     {
@@ -13,6 +15,7 @@
             services.AddScoped<ISubscriberService, SubscriberService>();
             services.AddScoped<ISubscriptionService, SubscriptionService>();
             services.AddScoped<ISlideDistributionService, SlideDistributionService>();
+            services.AddScoped<IInvoiceService, InvoiceService>();
 
             services.AddScoped<CustomAuthStateProvider>();
             services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<CustomAuthStateProvider>());

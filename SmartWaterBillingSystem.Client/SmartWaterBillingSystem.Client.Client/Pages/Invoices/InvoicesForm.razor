@@ -1,0 +1,73 @@
+﻿@page "/Invoices"
+@attribute [Authorize]
+@rendermode InteractiveWebAssembly
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-6">
+    @if (!_isInitializing && _selectedSubscription is not null && !HasSlabs)
+    {
+        <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-3" Style="border-radius: 12px;">
+            No slabs are configured for <strong>@GetHouseTypeName(_selectedSubscription.HouseType)</strong>.
+            Invoices cannot be created for this subscription until slabs are added in Slide Distribution.
+        </MudAlert>
+    }
+
+    @if (_selectedSubscription is not null)
+    {
+        <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3" Style="border-radius: 12px;">
+            Subscription <strong>@_selectedSubscription.SubscriptionNumber</strong> · @GetHouseTypeName(_selectedSubscription.HouseType)
+            · @_selectedSubscription.TheNumberOfFloorsOfTheHouse unit(s)
+            · Last meter reading: <strong>@_selectedSubscription.TheLastReadingOfTheMeter.ToString("N0") m³</strong>
+        </MudAlert>
+    }
+
+    <MudCard Elevation="4" Style="border-radius: 16px; overflow: hidden;">
+        <div class="invoices-header d-flex align-center flex-wrap gap-3 pa-4">
+            <div class="d-flex align-center gap-2">
+                <MudIcon Icon="@Icons.Material.Filled.ReceiptLong" Color="Color.Primary" Size="Size.Large" />
+                <MudText Typo="Typo.h5" Style="font-weight: 800; color: #1A237E;">Invoices</MudText>
+                @if (!string.IsNullOrEmpty(_currentSubscriberNumber))
+                {
+                    <MudChip T="string" Size="Size.Small" Color="Color.Info" Variant="Variant.Outlined">Subscriber: @_currentSubscriberNumber</MudChip>
+                }
+            </div>
+            <MudSpacer />
+            <div class="d-flex align-center flex-wrap gap-3">
+                <GetSubscriptionsBySubscriber OnSubscriptionsFound="HandleSubscriptionsFound" />
+                <MudSelect T="string" Label="Subscription" Value="@_selectedSubscription?.SubscriptionNumber" ValueChanged="OnSubscriptionChanged" Disabled="@(_subscriptions.Count == 0)" Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width: 240px;">
+                    @foreach (var subscription in _subscriptions)
+                    {
+                        <MudSelectItem T="string" Value="@subscription.SubscriptionNumber">@subscription.SubscriptionNumber · @GetHouseTypeName(subscription.HouseType)</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudSwitch T="bool" Value="@_pendingOnly" ValueChanged="OnPendingOnlyChanged" Label="Unpaid only" Color="Color.Warning" Disabled="@(_selectedSubscription is null)" />
+                <CreateInvoice Subscription="_selectedSubscription" HasSlabs="HasSlabs" HouseTypeName="@(_selectedSubscription is null ? string.Empty : GetHouseTypeName(_selectedSubscription.HouseType))" OnInvoiceCreated="HandleInvoiceCreated" />
+            </div>
+        </div>
+
+        <div class="invoices-grid">
+            <MudDataGrid Items="_invoices" T="InvoiceClientDto" Loading="@_isLoading" Dense="true" Bordered="false" Striped="true" Hover="true" PageSize="10" HorizontalScrollbar="true" Class="pa-0">
+                <Columns>
+                    <PropertyColumn Property="I => I.InvoiceNumber" Title="Invoice Number" HeaderStyle="font-weight: 800; color: #1A237E;" CellStyle="font-weight: 600;" />
+                    <PropertyColumn Property="I => I.InvoiceDate" Title="Date" Format="yyyy-MM-dd" HeaderStyle="font-weight: 800; color: #1A237E;" />
+                    <PropertyColumn Property="I => I.AmountOfConsumption" Title="Consumption (m³)" Format="N0" HeaderStyle="font-weight: 800; color: #1A237E;" />
+                    <PropertyColumn Property="I => I.TheValueOfWaterConsumption" Title="Water Value" Format="N2" HeaderStyle="font-weight: 800; color: #1A237E;" />
+                    <PropertyColumn Property="I => I.WasteWaterConsumptionValue" Title="Wastewater Value" Format="N2" HeaderStyle="font-weight: 800; color: #1A237E;" />
+                    <PropertyColumn Property="I => I.ServiceFee" Title="Service Fee" Format="N2" HeaderStyle="font-weight: 800; color: #1A237E;" />
+                    <PropertyColumn Property="I => I.TaxValue" Title="Tax" Format="N2" HeaderStyle="font-weight: 800; color: #1A237E;" />
+                    <PropertyColumn Property="I => I.TotalBill" Title="Total Bill" Format="N2" HeaderStyle="font-weight: 800; color: #1A237E;" CellStyle="font-weight: 700;" />
+                    <TemplateColumn Title="Actions" HeaderClass="d-flex justify-center" HeaderStyle="font-weight: 800; color: #1A237E;" CellStyle="text-align: center;">
+                        <CellTemplate> <DownloadInvoicePdf InvoiceNumber="@context.Item.InvoiceNumber" /> </CellTemplate>
+                    </TemplateColumn>
+                </Columns>
+                <NoRecordsContent>
+                    <MudText Class="pa-6" Style="color: #757575;">
+                        @NoRecordsMessage
+                    </MudText>
+                </NoRecordsContent>
+                <PagerContent>
+                    <MudDataGridPager T="InvoiceClientDto" />
+                </PagerContent>
+            </MudDataGrid>
+        </div>
+    </MudCard>
+</MudContainer>

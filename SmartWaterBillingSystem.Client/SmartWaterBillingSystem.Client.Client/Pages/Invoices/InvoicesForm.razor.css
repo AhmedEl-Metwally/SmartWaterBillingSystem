@@ -1,0 +1,9 @@
+
+.invoices-grid ::deep .mud-table-cell {
+    padding: 6px 6px !important;
+}
+
+.invoices-grid ::deep th {
+    white-space: normal;
+    overflow-wrap: normal;
+}
