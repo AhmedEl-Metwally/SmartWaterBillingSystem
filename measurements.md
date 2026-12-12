@@ -26,3 +26,20 @@ Test sentence: "How is the monthly water bill calculated?"
 Retrieval quality
 
 Not measured yet. Results will be added here after the golden set is run (step 6).
+
+
+### Similarity between sentence pairs (bge-m3)
+
+| a | b | cosine |
+|---|---|---|
+| How is the water bill calculated? | What is the method for computing the monthly water invoice? | 0.878 |
+| كيف تُحسب فاتورة المياه؟ | How is the water bill calculated? | 0.915 |
+| How is the water bill calculated? | What is the weather like in Cairo today? | 0.395 |
+| كيف تُحسب فاتورة المياه؟ | ما هي عاصمة فرنسا؟ | 0.385 |
+
+- Related pairs scored 0.878 and 0.915. Unrelated pairs scored 0.395 and 0.385.
+- An Arabic sentence and its English translation scored higher than an English paraphrase, so cross-language matching works on these samples.
+- The vectors returned by bge-m3 through Ollama have length 1 (checked through the bug found in the first cosine implementation).
+- Unrelated sentences are not close to 0 (about 0.39). Sentence-to-sentence results do not decide the "not found" cutoff; that must be measured with question-to-chunk scores on the golden set.
+- 4 pairs, one run each: indicative only.
+- An earlier run of these pairs used a buggy cosine function (a missing square and wrong parentheses) and was discarded. The function is now checked against 4 cases with known answers.

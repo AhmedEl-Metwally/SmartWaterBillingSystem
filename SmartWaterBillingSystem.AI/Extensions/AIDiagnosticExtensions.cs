@@ -1,4 +1,7 @@
-﻿namespace SmartWaterBillingSystem.AI.Extensions
+﻿using SmartWaterBillingSystem.Application.Common.Models;
+using System.Reflection.Emit;
+
+namespace SmartWaterBillingSystem.AI.Extensions
 {
     public static class AIDiagnosticExtensions
     {
@@ -39,6 +42,25 @@
                     chunks = chunks.Select(C => new { C.Id, C.Language, C.Section, characters = C.Text.Length, C.Text })
                 });
             });
+
+            app.MapGet("/ai/cosine-sanity", () => Results.Ok(new 
+            {
+                identical = VectorMath.CosineSimilarity([1f, 0f], [1f, 0f]),
+                perpendicular = VectorMath.CosineSimilarity([1f, 0f], [0f, 1f]),
+                opposite = VectorMath.CosineSimilarity([1f, 0f], [-1f, 0f]),
+                sameDirectionDifferentLength = VectorMath.CosineSimilarity([1f, 2f, 3f], [2f, 4f, 6f])
+            }));
+
+            app.MapGet("/ai/similarity-check", async(string a,string b,IEmbeddingGenerator<string,Embedding<float>> generator) => {
+                var embeddings = await generator.GenerateAsync([a,b]);
+                return Results.Ok(new
+                {
+                    a,
+                    b,
+                    cosineSimilarity = VectorMath.CosineSimilarity(embeddings[0].Vector.Span, embeddings[1].Vector.Span)
+                });
+            });
+
 
             return app;
         }
