@@ -12,6 +12,7 @@
                 return new OllamaApiClient(new Uri(settings.Ollama.Endpoint), settings.Ollama.EmbeddingModel);
             });
             services.AddSingleton<KnowLedgeBaseloader>();
+            services.AddSingleton<InMemoryVectorStore>();
 
             return services;
         }

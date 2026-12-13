@@ -61,6 +61,22 @@ namespace SmartWaterBillingSystem.AI.Extensions
                 });
             });
 
+            app.MapGet("/ai/index-check", async (InMemoryVectorStore store) => {
+                var timer = Stopwatch.StartNew();
+                var count = await store.BuildAsync();
+                timer.Stop();
+
+                var snapshot = store.Current;
+
+                return Results.Ok(new
+                {
+                    model = snapshot.EmbeddingModel,
+                    chunks = count,
+                    dimensions = snapshot.Items.Count > 0 ? snapshot.Items[0].Vector.Length : 0,
+                    totalMs = timer.ElapsedMilliseconds,
+                    msPerChunk = count > 0 ? (double)timer.ElapsedMilliseconds / count : 0
+                });
+            });
 
             return app;
         }

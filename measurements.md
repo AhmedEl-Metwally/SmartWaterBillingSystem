@@ -43,3 +43,14 @@ Not measured yet. Results will be added here after the golden set is run (step 6
 - Unrelated sentences are not close to 0 (about 0.39). Sentence-to-sentence results do not decide the "not found" cutoff; that must be measured with question-to-chunk scores on the golden set.
 - 4 pairs, one run each: indicative only.
 - An earlier run of these pairs used a buggy cosine function (a missing square and wrong parentheses) and was discarded. The function is now checked against 4 cases with known answers.
+
+
+### Building the index (6 chunks from 2 sample files)
+
+| State | Total time | Notes |
+|---|---|---|
+| Cold (model not loaded) | 9,936 ms and 7,973 ms | Includes loading the model. The model had been idle. |
+| Warm (model loaded) | 687 ms | 114.5 ms per chunk. One run. Chunks are short (96 to 194 characters). |
+
+- Warm and cold runs must be labeled. A cold run mostly measures loading the model from disk.
+- The chunks are short sample text, so the per-chunk time will change with real documents.
