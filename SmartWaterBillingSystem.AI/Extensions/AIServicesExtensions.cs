@@ -13,6 +13,7 @@
             });
             services.AddSingleton<KnowLedgeBaseloader>();
             services.AddSingleton<InMemoryVectorStore>();
+            services.AddSingleton<KnowLedgeRetriever>();
 
             return services;
         }

@@ -54,3 +54,20 @@ Not measured yet. Results will be added here after the golden set is run (step 6
 
 - Warm and cold runs must be labeled. A cold run mostly measures loading the model from disk.
 - The chunks are short sample text, so the per-chunk time will change with real documents.
+
+
+### Search results on the sample files (bge-m3, 6 chunks, top 3)
+
+| Question | Top-1 | Score 1 | Score 2 | Score 3 | Answerable |
+|---|---|---|---|---|---|
+| What does slab mean? | en#2 | 0.538 | 0.434 | 0.364 | yes |
+| ما معنى الشريحة؟ | ar#2 | 0.672 | 0.365 | 0.309 | yes |
+| How is each part of the consumption charged? | en#3 | 0.632 | 0.609 | 0.436 | yes |
+| كام غرامة التأخير في السداد؟ | en#3 | 0.397 | 0.329 | 0.327 | no |
+
+- The correct chunk was ranked first for the 3 answerable questions.
+- The best score for the unanswerable question (0.397) is lower than the best score of every answerable question (0.538 or more), a gap of about 0.14.
+- Limits: 4 questions, one run each, 6 short sample chunks on one topic, one unanswerable question. No cutoff is chosen from this.
+- The two short questions (3 words) scored lower than the longer one, and their translated-equivalent chunk ranked third.
+- Search time was 77 to 304 ms in three runs and 995 ms in the first run (not investigated).
+- When a question matches a chunk, its translation in the other language often fills another top-3 slot, which wastes context space.

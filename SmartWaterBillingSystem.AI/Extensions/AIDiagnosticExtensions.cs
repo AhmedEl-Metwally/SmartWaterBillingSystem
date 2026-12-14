@@ -1,7 +1,4 @@
-﻿using SmartWaterBillingSystem.Application.Common.Models;
-using System.Reflection.Emit;
-
-namespace SmartWaterBillingSystem.AI.Extensions
+﻿namespace SmartWaterBillingSystem.AI.Extensions
 {
     public static class AIDiagnosticExtensions
     {
@@ -43,7 +40,7 @@ namespace SmartWaterBillingSystem.AI.Extensions
                 });
             });
 
-            app.MapGet("/ai/cosine-sanity", () => Results.Ok(new 
+            app.MapGet("/ai/cosine-sanity", () => Results.Ok(new
             {
                 identical = VectorMath.CosineSimilarity([1f, 0f], [1f, 0f]),
                 perpendicular = VectorMath.CosineSimilarity([1f, 0f], [0f, 1f]),
@@ -51,8 +48,9 @@ namespace SmartWaterBillingSystem.AI.Extensions
                 sameDirectionDifferentLength = VectorMath.CosineSimilarity([1f, 2f, 3f], [2f, 4f, 6f])
             }));
 
-            app.MapGet("/ai/similarity-check", async(string a,string b,IEmbeddingGenerator<string,Embedding<float>> generator) => {
-                var embeddings = await generator.GenerateAsync([a,b]);
+            app.MapGet("/ai/similarity-check", async (string a, string b, IEmbeddingGenerator<string, Embedding<float>> generator) =>
+            {
+                var embeddings = await generator.GenerateAsync([a, b]);
                 return Results.Ok(new
                 {
                     a,
@@ -61,7 +59,8 @@ namespace SmartWaterBillingSystem.AI.Extensions
                 });
             });
 
-            app.MapGet("/ai/index-check", async (InMemoryVectorStore store) => {
+            app.MapGet("/ai/index-check", async (InMemoryVectorStore store) =>
+            {
                 var timer = Stopwatch.StartNew();
                 var count = await store.BuildAsync();
                 timer.Stop();
@@ -75,6 +74,23 @@ namespace SmartWaterBillingSystem.AI.Extensions
                     dimensions = snapshot.Items.Count > 0 ? snapshot.Items[0].Vector.Length : 0,
                     totalMs = timer.ElapsedMilliseconds,
                     msPerChunk = count > 0 ? (double)timer.ElapsedMilliseconds / count : 0
+                });
+            });
+
+            app.MapGet("/ai/search-check", async (string q, int? k, InMemoryVectorStore store, KnowLedgeRetriever retriever) =>
+            {
+                if (store.Current.Items.Count == 0)
+                    await store.BuildAsync();
+
+                var timer = Stopwatch.StartNew();
+                var results = await retriever.SearchAsync(q, k ?? 3);
+
+                timer.Stop();
+                return Results.Ok(new
+                {
+                    question = q,
+                    searchMs = timer.ElapsedMilliseconds,
+                    results = results.Select(R => new { R.Score, R.Chunk.Id, R.Chunk.Language, R.Chunk.Section, R.Chunk.Text })
                 });
             });
 
