@@ -142,6 +142,24 @@
                 });
             });
 
+            app.MapGet("/ai/answer-check", async (string q, int? k, int? maxTokens,InMemoryVectorStore store,RagAnswerService assistant,IOptions<AISettings> options) => 
+            {
+                if (store.Current.Items.Count == 0)
+                    await store.BuildAsync();
+
+                var topK = k ?? 3;
+                var maxOutPutTokens = maxTokens ?? 200;
+                var answer = await assistant.AnswerAsync(q,topK, maxOutPutTokens);
+
+                return Results.Ok(new 
+                {
+                    question = q,
+                    chatModel = options.Value.Ollama.ChatModel,
+                    topK,
+                    maxOutPutTokens,
+                    answer
+                });
+            });
 
             return app;
         }

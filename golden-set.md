@@ -7,3 +7,4 @@ Questions used to evaluate the assistant. Each question has an expected answer a
 Baseline before RAG
 
 Question 1 was asked to qwen3.5:9b with no documents (thinking on and thinking off). Both times the model invented fines and percentages and assumed a country, so both answers are counted as hallucinations.
+Question 2 What is the capital of France?	"I could not find this in the documents."	None	No

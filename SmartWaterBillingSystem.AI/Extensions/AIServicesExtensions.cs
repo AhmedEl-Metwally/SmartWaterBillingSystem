@@ -14,6 +14,17 @@
             services.AddSingleton<KnowLedgeBaseloader>();
             services.AddSingleton<InMemoryVectorStore>();
             services.AddSingleton<KnowLedgeRetriever>();
+            services.AddSingleton<IChatClient>(serviceProvider =>
+            {
+                var settings = serviceProvider.GetRequiredService<IOptions<AISettings>>().Value;
+                var httpClient = new HttpClient
+                {
+                    BaseAddress = new Uri(settings.Ollama.Endpoint),
+                    Timeout = TimeSpan.FromMinutes(10)
+                };
+                return new OllamaApiClient(httpClient, settings.Ollama.ChatModel);
+            });
+            services.AddSingleton<RagAnswerService>();
 
             return services;
         }

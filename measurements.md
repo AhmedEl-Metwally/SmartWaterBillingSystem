@@ -86,3 +86,19 @@ Not measured yet. Results will be added here after the golden set is run (step 6
 - An earlier nomic run gave slightly different scores (for example 0.497 instead of 0.483). Its prefix settings were not recorded. The settings are now printed in the endpoint output.
 - Limits: 4 questions, one of them unanswerable, short sample chunks on one topic, one run each. No cutoff is chosen from these numbers.
 - Input limits: nomic-embed-text-v2-moe accepts 512 tokens, bge-m3 accepts 8,192 tokens.
+
+
+### Answer generation (qwen3.5:9b, thinking off, temperature 0, 3 retrieved chunks, 6 sample chunks)
+
+| Question | Found | retrievalMs | generationMs | Input tokens | Output tokens |
+|---|---|---|---|---|---|
+| What does slab mean? | yes | 17,938 (cold) | 25,325 | 252 | 81 |
+| ما معنى الشريحة؟ | yes | 238 | 19,407 | 251 | 50 |
+| كام غرامة التأخير في السداد؟ | no | 215 | 4,774 | 255 | 3 |
+| What is the capital of France? | no | 230 | 4,210 | 235 | 3 |
+
+- Both unanswerable questions returned the NOT_FOUND marker; the model did not use outside knowledge.
+- Output stayed far below the 200-token cap, so thinking was off.
+- The first question's retrieval time (17.9 s) is probably the embedding model being reloaded; the process list was not captured, so this is unconfirmed.
+- A run with a 1-token output limit took 711 ms, but the prompt was probably cached from the previous identical request, so it does not measure prompt processing. From the two refusals (new prompts, 4.2 to 4.8 s) prompt processing is at most about 70 tokens/s, as a rough estimate.
+- One run per question. Prompts are about 250 tokens because the sample chunks are short; real chunks will be longer.
