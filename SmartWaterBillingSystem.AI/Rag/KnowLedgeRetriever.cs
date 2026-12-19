@@ -14,11 +14,11 @@
             if (snapshot.Items.Count == 0)
                 throw new InvalidOperationException("The vector index is empty. Build it before searching.");
 
-            var configuredModel = options.Value.Ollama.EmbeddingModel;
-            if (snapshot.EmbeddingModel != configuredModel)
-                throw new InvalidOperationException($"The index was built with '{snapshot.EmbeddingModel}'but the configured embedding model is '{configuredModel}' . Rebuild the index.");
+            var ollama = options.Value.Ollama;
+            if (snapshot.EmbeddingModel != ollama.EmbeddingModel || snapshot.DocumentPrefix != ollama.DocumentPrefix)
+                throw new InvalidOperationException($"The index was built with '{snapshot.EmbeddingModel}' and document prefix '{snapshot.DocumentPrefix}' . which differ from the current settings. Rebuild the index.");
 
-            var embeddimgs = await generator.GenerateAsync([question], cancellationToken: cancellationToken);
+            var embeddimgs = await generator.GenerateAsync([ollama.QueryPrefix + question], cancellationToken: cancellationToken);
 
             return Rank(snapshot.Items, embeddimgs[0].Vector, topK);
         }

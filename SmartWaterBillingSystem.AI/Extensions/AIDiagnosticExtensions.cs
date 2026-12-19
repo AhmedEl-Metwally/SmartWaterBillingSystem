@@ -77,7 +77,7 @@
                 });
             });
 
-            app.MapGet("/ai/search-check", async (string q, int? k, InMemoryVectorStore store, KnowLedgeRetriever retriever) =>
+            app.MapGet("/ai/search-check", async (string q, int? k, InMemoryVectorStore store, KnowLedgeRetriever retriever, IOptions<AISettings> options) =>
             {
                 if (store.Current.Items.Count == 0)
                     await store.BuildAsync();
@@ -93,6 +93,55 @@
                     results = results.Select(R => new { R.Score, R.Chunk.Id, R.Chunk.Language, R.Chunk.Section, R.Chunk.Text })
                 });
             });
+
+            app.MapGet("/ai/eval-check", async (InMemoryVectorStore store, KnowLedgeRetriever retriever, IOptions<AISettings> options) =>
+            {
+                await store.BuildAsync();
+
+                var cases = new (string Question, string[] ExpectedIds)[]
+                {
+                    ("What does slab mean?", new[] { "sample-test.en.md#2", "sample-test.ar.md#2" }),
+                    ("ما معنى الشريحة؟", new[] { "sample-test.ar.md#2", "sample-test.en.md#2" }),
+                    ("How is each part of the consumption charged?",new[] { "sample-test.en.md#3", "sample-test.ar.md#3" }),
+                    ("كام غرامة التأخير في السداد؟", Array.Empty<string>())
+                };
+
+                var rows = new List<object>();
+                var answerableCount = 0;
+                var correctCount = 0;
+                var LowestAnswerable = double.MaxValue;
+                var highestUnanswerable = double.MinValue;
+
+                foreach (var (question, expectedIds) in cases)
+                {
+                    var results = await retriever.SearchAsync(question,3);
+                    var top = results[0];
+                    if (expectedIds.Length > 0)
+                    {
+                        answerableCount++;
+                        if (expectedIds.Contains(top.Chunk.Id))
+                            correctCount++;
+                        LowestAnswerable = Math.Min(LowestAnswerable, top.Score);
+                    }
+                    else
+                        highestUnanswerable = Math.Max(highestUnanswerable,top.Score);
+                    rows.Add(new {question,top1 = top.Chunk.Id,score = top.Score,answerable = expectedIds.Length > 0, expected = expectedIds, corredt = expectedIds.Contains(top.Chunk.Id) });
+                }
+         
+                return Results.Ok(new
+                {
+                    model = store.Current.EmbeddingModel,
+                    queryPrefix = options.Value.Ollama.QueryPrefix,
+                    documentPrefix = store.Current.DocumentPrefix,
+                    dimensions = store.Current.Items[0].Vector.Length,
+                    answerableTop1Correct = $"{correctCount}/{answerableCount}",
+                    lowestAnswerableScore = LowestAnswerable,
+                    highestUnanswerableScore = highestUnanswerable,
+                    gap = LowestAnswerable - highestUnanswerable,
+                    rows
+                });
+            });
+
 
             return app;
         }

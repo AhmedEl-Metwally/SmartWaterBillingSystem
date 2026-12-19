@@ -71,3 +71,18 @@ Not measured yet. Results will be added here after the golden set is run (step 6
 - The two short questions (3 words) scored lower than the longer one, and their translated-equivalent chunk ranked third.
 - Search time was 77 to 304 ms in three runs and 995 ms in the first run (not investigated).
 - When a question matches a chunk, its translation in the other language often fills another top-3 slot, which wastes context space.
+
+
+### Embedding model comparison (4 questions, 6 sample chunks, one run each)
+
+| Model | Dimensions | Prefixes | Top-1 correct | Lowest answerable | Highest unanswerable | Gap |
+|---|---|---|---|---|---|---|
+| bge-m3 | 1024 | none | 3/3 | 0.538 | 0.397 | 0.141 |
+| nomic-embed-text-v2-moe | 768 | yes | 3/3 | 0.472 | 0.180 | 0.292 |
+
+- Lowest answerable = the smallest top-1 score among the 3 answerable questions. Highest unanswerable = the top-1 score of the question that has no answer in the documents.
+- Scores of different models are on different scales, so compare the ratio highest unanswerable / lowest answerable: 0.74 for bge-m3 and 0.38 for nomic.
+- The bge-m3 numbers come from running the same 4 questions through the search endpoint by hand. The nomic numbers come from the evaluation endpoint. The nomic run was repeated and gave identical scores.
+- An earlier nomic run gave slightly different scores (for example 0.497 instead of 0.483). Its prefix settings were not recorded. The settings are now printed in the endpoint output.
+- Limits: 4 questions, one of them unanswerable, short sample chunks on one topic, one run each. No cutoff is chosen from these numbers.
+- Input limits: nomic-embed-text-v2-moe accepts 512 tokens, bge-m3 accepts 8,192 tokens.
