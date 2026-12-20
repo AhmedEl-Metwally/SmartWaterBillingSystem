@@ -17,6 +17,12 @@
             if (string.IsNullOrWhiteSpace(options.Ollama.EmbeddingModel))
                 failures.Add($"{AISettings.SectionName}:Ollama:EmbeddingModel is required");
 
+            if (options.Rag.TopK <= 0)
+                failures.Add($"{AISettings.SectionName}:Rag:TopK must be greater than zero");
+
+            if (options.Rag.MaxOutPutTokens <= 0)
+                failures.Add($"{AISettings.SectionName}:Rag:MaxOutputTokens must be greater than zero");
+
             return failures.Count > 0 ? ValidateOptionsResult.Fail(failures) : ValidateOptionsResult.Success;
         }
     }

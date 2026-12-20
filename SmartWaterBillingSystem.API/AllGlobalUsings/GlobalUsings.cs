@@ -36,5 +36,8 @@ global using SmartWaterBillingSystem.Application.Features.Querys.Subscriptions.G
 global using SmartWaterBillingSystem.Application.Features.Querys.TypesOfRealEstates.GetAllTypesOfRealEstate;
 global using SmartWaterBillingSystem.Infrastructure.Extensions;
 global using System.Text;
+global using SmartWaterBillingSystem.Application.DTOS.Assistant;
+global using SmartWaterBillingSystem.Application.Features.Querys.Assistant.AskQuestion;
+
 
 

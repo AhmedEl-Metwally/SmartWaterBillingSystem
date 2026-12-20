@@ -25,6 +25,7 @@
                 return new OllamaApiClient(httpClient, settings.Ollama.ChatModel);
             });
             services.AddSingleton<RagAnswerService>();
+            services.AddSingleton<IKnowLedgeAssistant, KnowLedgeAssistant>();
 
             return services;
         }

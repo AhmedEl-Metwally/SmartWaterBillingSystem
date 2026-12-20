@@ -102,3 +102,17 @@ Not measured yet. Results will be added here after the golden set is run (step 6
 - The first question's retrieval time (17.9 s) is probably the embedding model being reloaded; the process list was not captured, so this is unconfirmed.
 - A run with a 1-token output limit took 711 ms, but the prompt was probably cached from the previous identical request, so it does not measure prompt processing. From the two refusals (new prompts, 4.2 to 4.8 s) prompt processing is at most about 70 tokens/s, as a rough estimate.
 - One run per question. Prompts are about 250 tokens because the sample chunks are short; real chunks will be longer.
+
+### Assistant endpoint timings from the application log (one run each, same question unless noted)
+
+| Run | Index build | RetrievalMs | GenerationMs | Input tokens | Output tokens |
+|---|---|---|---|---|---|
+| Log 1, first question after start | not logged | 68 | 77,980 | 252 | 81 |
+| Log 1, refusal question | n/a | 10,206 | 7,140 | 255 | 3 |
+| Log 2, first question after start | 11,165 | 48 | 65,475 | 252 | 81 |
+| Log 2, same question again | n/a | 15,018 | 40,191 | 252 | 81 |
+| Log 2, refusal question | n/a | 2,325 | 4,806 | 255 | 3 |
+
+- The same prompt with the same output (252 input and 81 output tokens) took 25.3 s, 78.0 s, 65.5 s and 40.2 s to generate in different runs. The cause is not known yet, so single timings are not reliable.
+- The second request in Log 2 started after the first one had run for 65 s, which is shorter than the default idle time before Ollama unloads a model (about 5 minutes, seen in `ollama ps`), yet its retrieval took 15 s, like a cold load of the embedding model. This suggests the chat model and the embedding model may evict each other on the 4 GB GPU; not confirmed.
+- Building the index took 11.2 s in the first request after a restart (embedding model load plus 6 chunks).

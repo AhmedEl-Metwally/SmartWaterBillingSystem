@@ -7,9 +7,11 @@ global using Microsoft.Extensions.DependencyInjection;
 global using SmartWaterBillingSystem.Application.Behaviors;
 global using SmartWaterBillingSystem.Application.Common.Constants;
 global using SmartWaterBillingSystem.Application.Common.Models;
+global using SmartWaterBillingSystem.Application.Contracts.Assistant;
 global using SmartWaterBillingSystem.Application.Contracts.BackgroundProcessor;
 global using SmartWaterBillingSystem.Application.Contracts.PDF;
 global using SmartWaterBillingSystem.Application.Contracts.Repositorys;
+global using SmartWaterBillingSystem.Application.DTOS.Assistant;
 global using SmartWaterBillingSystem.Application.DTOS.Authentication;
 global using SmartWaterBillingSystem.Application.DTOS.Invoice;
 global using SmartWaterBillingSystem.Application.DTOS.SlideDistribution;
@@ -28,6 +30,8 @@ global using SmartWaterBillingSystem.Domain.Specifications.Subscriptions;
 global using SmartWaterBillingSystem.Domain.Specifications.TypesOfRealEstates;
 global using System.Reflection;
 global using System.Text.RegularExpressions;
+
+
 
 
 
