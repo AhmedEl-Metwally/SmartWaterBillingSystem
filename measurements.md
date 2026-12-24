@@ -116,3 +116,21 @@ Not measured yet. Results will be added here after the golden set is run (step 6
 - The same prompt with the same output (252 input and 81 output tokens) took 25.3 s, 78.0 s, 65.5 s and 40.2 s to generate in different runs. The cause is not known yet, so single timings are not reliable.
 - The second request in Log 2 started after the first one had run for 65 s, which is shorter than the default idle time before Ollama unloads a model (about 5 minutes, seen in `ollama ps`), yet its retrieval took 15 s, like a cold load of the embedding model. This suggests the chat model and the embedding model may evict each other on the 4 GB GPU; not confirmed.
 - Building the index took 11.2 s in the first request after a restart (embedding model load plus 6 chunks).
+
+### Chunking experiment: one chunk per section compared with one chunk per document
+
+| | 18 chunks (per section, first documents) | 4 chunks (per document) | 30 chunks (per section, four documents) |
+|---|---|---|---|
+| Longest chunk | 593 characters | 3,549 characters | 594 characters |
+| Input tokens per question | 384 to 470 | 1,729 to 2,110 | 358 to 433 |
+| Generation time of a clean refusal (3 output tokens) | 4.8 s to 9.3 s | 24.5 s | 5.5 s |
+| Generation time of an answer (45 to 75 output tokens) | 16.9 s to 23.4 s | 22 s to 46 s | 15.2 s to 28.1 s |
+| Top retrieval score, questions that have an answer | 0.43 to 0.60 | 0.19 to 0.35 | 0.43 to 0.69 |
+| Index build (cold) | 22.3 s | 13.6 s | 14.0 s |
+
+- Questions were not identical in the three runs, so the comparison is indicative.
+- The documents lost their `#` and `##` markers while being copied into the project, so each file became one chunk. The chunk count (4 instead of 30) exposed it; a warning for files with headings but a single chunk was proposed.
+- First question after start: 14.0 s (index) + 56.6 s (generation) = about 70.7 s.
+- Prompt processing from a clean refusal: 358 tokens in 5.47 s, about 78 tokens/s after removing about 0.9 s for 3 output tokens. Four estimates so far: about 55 to 80 tokens/s.
+- Generation: about 3.6 tokens/s (62 tokens in 22.3 s after removing about 5 s of prompt processing).
+- Retrieval time still varies from 60 ms to 12.7 s; `ollama ps` has not been captured, so the cause is unconfirmed.

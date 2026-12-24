@@ -1,6 +1,6 @@
 ﻿namespace SmartWaterBillingSystem.AI.Rag
 {
-    public class RagAnswerService(KnowLedgeRetriever retriever, IChatClient chatClient)
+    public class RagAnswerService(KnowLedgeRetriever retriever, IChatClient chatClient, ILogger<RagAnswerService> logger)
     {
         private const string NotFoundMarker = "Not_Found";
         private const string NotFoundMessage = "I could not find this in the documents. / لم أجد هذا في المستندات.";
@@ -33,7 +33,6 @@
             options.AddOllamaOption(OllamaOption.Think, false);
 
             var generationTimer = Stopwatch.StartNew();
-           // var response = await chatClient.GetResponseAsync(messages, options, cancellationToken);
             var response = await chatClient.GetResponseAsync(messages, options, cancellationToken);
             generationTimer.Stop();
 
@@ -42,12 +41,12 @@
             if(string.IsNullOrWhiteSpace(modelText))
                 throw new InvalidOperationException($"The model returned an empty answer (output tokens: {usage?.OutputTokenCount}). Thinking may still be enabled or MaxOutputTokens is too small.");
 
-            //if (modelText.Contains(NotFoundMarker, StringComparison.OrdinalIgnoreCase))
-            //    return new RagAnswer(NotFoundMessage, false, modelText, [], retrieved, retrievalTimer.ElapsedMilliseconds, generationTimer.ElapsedMilliseconds, usage?.InputTokenCount, usage?.OutputTokenCount);
-
             if (modelText.Contains(NotFoundMarker, StringComparison.OrdinalIgnoreCase))
-                return new RagAnswer(NotFoundMessage, false, modelText, [], retrieved, retrievalTimer.ElapsedMilliseconds, generationTimer.ElapsedMilliseconds, usage?.InputTokenCount, usage?.OutputTokenCount);   // EDIT 3: first argument was NotFoundMarker; the user must see NotFoundMessage
-
+            {
+                if (usage?.OutputTokenCount > 10)
+                    logger.LogWarning("Refusal was longer than expected. OutputTokens={OutputTokens} ModelText={ModelText}", usage?.OutputTokenCount,modelText);
+                return new RagAnswer(NotFoundMessage, false, modelText, [], retrieved, retrievalTimer.ElapsedMilliseconds, generationTimer.ElapsedMilliseconds, usage?.InputTokenCount, usage?.OutputTokenCount);   
+            }
 
             var sources = ExtractCitedSources(modelText, retrieved);
             return new RagAnswer(modelText, true, modelText, sources,  retrieved, retrievalTimer.ElapsedMilliseconds, generationTimer.ElapsedMilliseconds, usage?.InputTokenCount, usage?.OutputTokenCount);

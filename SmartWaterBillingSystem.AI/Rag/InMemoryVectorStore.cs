@@ -1,6 +1,6 @@
 ﻿namespace SmartWaterBillingSystem.AI.Rag
 {
-    public class InMemoryVectorStore(KnowLedgeBaseloader loader, IEmbeddingGenerator<string, Embedding<float>> generator, IOptions<AISettings> options)
+    public class InMemoryVectorStore(KnowLedgeBaseloader loader, IEmbeddingGenerator<string, Embedding<float>> generator, IOptions<AISettings> options,ILogger<InMemoryVectorStore> logger)
     {
         private const int BatchSize = 16;
         private volatile VectorIndexSnapshot _current = new(string.Empty, string.Empty, []);
@@ -10,6 +10,9 @@
         {
             var ollama = options.Value.Ollama;
             var chunks = await loader.LoadAsync(cancellationToken);
+            if (chunks.Count > 0)
+                logger.LogInformation("Chunks loaded. Count={Count} MaxCharacters={MaxCharacters} AverageCharacters={AverageCharacters}", chunks.Count, chunks.Max(C => C.Text.Length), (int)chunks.Average(C => C.Text.Length));
+           
             var items = new List<IndexedChunk>(chunks.Count);
 
             foreach (var batch in chunks.Chunk(BatchSize))
