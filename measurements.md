@@ -134,3 +134,28 @@ Not measured yet. Results will be added here after the golden set is run (step 6
 - Prompt processing from a clean refusal: 358 tokens in 5.47 s, about 78 tokens/s after removing about 0.9 s for 3 output tokens. Four estimates so far: about 55 to 80 tokens/s.
 - Generation: about 3.6 tokens/s (62 tokens in 22.3 s after removing about 5 s of prompt processing).
 - Retrieval time still varies from 60 ms to 12.7 s; `ollama ps` has not been captured, so the cause is unconfirmed.
+
+### Docker and Qdrant setup
+
+- Docker Desktop on WSL 2, limited with `.wslconfig` to `memory=2GB`; Docker reports 1,994,027,008 bytes (1.857 GiB).
+- Qdrant idle: 57.12 MiB RAM, 0.24% CPU. Health check passed.
+- Free physical memory before the limit: 5.09 GB without Docker Desktop, 2.71 GB with it. Not yet re-measured with the same command after the limit.
+
+### Memory while answering a question
+
+- Free physical memory: 0.99 GB of 15.83 GB.
+- `ollama ps`: qwen3.5:9b 6.4 GB (68% CPU / 32% GPU); nomic-embed-text-v2-moe 586 MB (100% GPU, context 512). Both were loaded at the same time.
+- One capture only. It does not show the two models evicting each other.
+
+### RAG v1 baseline (golden set, 11 questions, one run each)
+
+Setup: in-memory index, 30 chunks, nomic-embed-text-v2-moe, qwen3.5:9b with thinking off, TopK 3, 200 output tokens. One warm-up question before the run.
+
+- Correct source on answerable questions: 7 of 7.
+- Unanswerable questions refused: 4 of 4.
+- Average time per question: 27.3 s (6.8 s to 43.8 s).
+- Retrieval time was mostly 60 to 200 ms, with one outlier of about 11 s.
+- The invoice-total question was refused, but the model wrote 63 tokens before NOT_FOUND.
+- Two refusals of similar size took 27.1 s and 6.6 s, so single timings are noisy.
+- Answer correctness: manual review pending.
+
