@@ -23,6 +23,15 @@
             if (options.Rag.MaxOutPutTokens <= 0)
                 failures.Add($"{AISettings.SectionName}:Rag:MaxOutputTokens must be greater than zero");
 
+            if (string.IsNullOrEmpty(options.Qdrant.Host))
+                failures.Add($"{AISettings.SectionName}:Qdrant:Host is required");
+
+            if (options.Qdrant.Port is <= 0 or 65535)
+                failures.Add($"{AISettings.SectionName}:Qdrant:Port must be between 1 and 65535");
+
+            if (string.IsNullOrEmpty(options.Qdrant.Collection))
+                failures.Add($"{AISettings.SectionName}:Qdrant:Collection is required");
+
             return failures.Count > 0 ? ValidateOptionsResult.Fail(failures) : ValidateOptionsResult.Success;
         }
     }

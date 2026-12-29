@@ -26,6 +26,11 @@
             });
             services.AddSingleton<RagAnswerService>();
             services.AddSingleton<IKnowLedgeAssistant, KnowLedgeAssistant>();
+            services.AddSingleton(serviceProvider =>
+            {
+                var qdrant = serviceProvider.GetRequiredService<IOptions<AISettings>>().Value.Qdrant;
+                return new QdrantClient(qdrant.Host, qdrant.Port);
+            });
 
             return services;
         }
