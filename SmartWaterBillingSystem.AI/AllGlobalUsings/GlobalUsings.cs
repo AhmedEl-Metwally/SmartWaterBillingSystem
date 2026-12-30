@@ -1,8 +1,10 @@
-﻿global using Microsoft.Extensions.AI;
+﻿global using CommunityToolkit.VectorData.Qdrant;
+global using Microsoft.Extensions.AI;
 global using Microsoft.Extensions.Configuration;
 global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.Extensions.Logging;
 global using Microsoft.Extensions.Options;
+global using Microsoft.Extensions.VectorData;
 global using OllamaSharp;
 global using OllamaSharp.Models;
 global using Qdrant.Client;
@@ -11,5 +13,6 @@ global using SmartWaterBillingSystem.AI.Settings;
 global using SmartWaterBillingSystem.Application.Contracts.Assistant;
 global using SmartWaterBillingSystem.Application.DTOS.Assistant;
 global using System.Diagnostics;
+global using System.Security.Cryptography;
 global using System.Text;
 global using System.Text.RegularExpressions;

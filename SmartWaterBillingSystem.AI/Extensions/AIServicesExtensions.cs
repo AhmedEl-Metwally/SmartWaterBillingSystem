@@ -31,6 +31,12 @@
                 var qdrant = serviceProvider.GetRequiredService<IOptions<AISettings>>().Value.Qdrant;
                 return new QdrantClient(qdrant.Host, qdrant.Port);
             });
+            services.AddSingleton<VectorStoreCollection<Guid, KnowLedgeChunkRecord>>(serviceProvider =>
+            {
+                var qdrant = serviceProvider.GetRequiredService<IOptions<AISettings>>().Value.Qdrant;
+                var vectorStore = new QdrantVectorStore(serviceProvider.GetRequiredService<QdrantClient>(), ownsClient: false);
+                return vectorStore.GetCollection<Guid, KnowLedgeChunkRecord>(qdrant.Collection);
+            });
 
             return services;
         }

@@ -4,13 +4,16 @@ global using Microsoft.AspNetCore.Authentication.JwtBearer;
 global using Microsoft.AspNetCore.Authorization;
 global using Microsoft.AspNetCore.Mvc;
 global using Microsoft.AspNetCore.Mvc.ModelBinding;
+global using Microsoft.Extensions.VectorData;
 global using Microsoft.IdentityModel.Tokens;
 global using Microsoft.OpenApi;
 global using Scalar.AspNetCore;
 global using SmartWaterBillingSystem.AI.Extensions;
+global using SmartWaterBillingSystem.AI.Rag;
 global using SmartWaterBillingSystem.API.Extensions;
 global using SmartWaterBillingSystem.Application.Common.Models;
 global using SmartWaterBillingSystem.Application.Contracts.Authentications;
+global using SmartWaterBillingSystem.Application.DTOS.Assistant;
 global using SmartWaterBillingSystem.Application.DTOS.Authentication;
 global using SmartWaterBillingSystem.Application.DTOS.SlideDistribution;
 global using SmartWaterBillingSystem.Application.DTOS.Subscriber;
@@ -25,6 +28,7 @@ global using SmartWaterBillingSystem.Application.Features.Commands.Subscriptions
 global using SmartWaterBillingSystem.Application.Features.Commands.TypesOfRealEstates.CreateTypesOfRealEstate;
 global using SmartWaterBillingSystem.Application.Features.Commands.TypesOfRealEstates.DeleteTypesOfRealEstate;
 global using SmartWaterBillingSystem.Application.Features.Commands.TypesOfRealEstates.UpdateTypesOfRealEstate;
+global using SmartWaterBillingSystem.Application.Features.Querys.Assistant.AskQuestion;
 global using SmartWaterBillingSystem.Application.Features.Querys.Invoices.GetInvoicePdf;
 global using SmartWaterBillingSystem.Application.Features.Querys.Invoices.InvoiceByNumbers;
 global using SmartWaterBillingSystem.Application.Features.Querys.Invoices.PendingInvoices;
@@ -36,8 +40,6 @@ global using SmartWaterBillingSystem.Application.Features.Querys.Subscriptions.G
 global using SmartWaterBillingSystem.Application.Features.Querys.TypesOfRealEstates.GetAllTypesOfRealEstate;
 global using SmartWaterBillingSystem.Infrastructure.Extensions;
 global using System.Text;
-global using SmartWaterBillingSystem.Application.DTOS.Assistant;
-global using SmartWaterBillingSystem.Application.Features.Querys.Assistant.AskQuestion;
 
 
 
