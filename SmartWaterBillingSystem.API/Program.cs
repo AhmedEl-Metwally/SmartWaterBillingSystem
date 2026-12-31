@@ -9,10 +9,15 @@ app.ConfigureApiPipeline();
 //app.MapAIDiagnostics();
 if (app.Environment.IsDevelopment())
 {
-    app.MapGet("/ai/qdrant-check", async (VectorStoreCollection<Guid, KnowLedgeChunkRecord> collection) =>
+    //app.MapGet("/ai/qdrant-check", async (VectorStoreCollection<Guid, KnowLedgeChunkRecord> collection) =>
+    //{
+    //    await collection.EnsureCollectionExistsAsync();
+    //    return Results.Ok(new { collection = collection.Name, exists = await collection.CollectionExistsAsync() });
+    //});
+
+    app.MapGet("/ai/ingest-check", async (KnowLedgeIngestionService ingestion, CancellationToken CancellationToken) =>
     {
-        await collection.EnsureCollectionExistsAsync();
-        return Results.Ok(new { collection = collection.Name, exists = await collection.CollectionExistsAsync() });
+        Results.Ok(await ingestion.IngestAsync(CancellationToken));
     });
 }
 

@@ -37,6 +37,7 @@
                 var vectorStore = new QdrantVectorStore(serviceProvider.GetRequiredService<QdrantClient>(), ownsClient: false);
                 return vectorStore.GetCollection<Guid, KnowLedgeChunkRecord>(qdrant.Collection);
             });
+            services.AddSingleton<KnowLedgeIngestionService>();
 
             return services;
         }
